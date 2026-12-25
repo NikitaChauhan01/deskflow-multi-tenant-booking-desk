@@ -1,0 +1,15 @@
+# Environment and local secrets (never commit)
+.env
+*.env
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+venv/
+.venv/
+
+# Local tenant data and private test logs
+*.db
+tenants.json
+leak_test_log.txt

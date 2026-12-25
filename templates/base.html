@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}DeskFlow{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark">DF</span>
+        <span>
+          <span class="brand-title">DeskFlow</span>
+          <span class="brand-sub">Customer Request &amp; Booking Desk</span>
+        </span>
+      </a>
+      {% if tenant %}
+      <div class="session-bar">
+        <span class="badge badge-tenant">{{ tenant.name }} (Tenant {{ tenant.tenant }})</span>
+        <span class="badge badge-role">Role: {{ role }}</span>
+        <form method="post" action="{{ url_for('logout') }}" style="margin:0;">
+          <button type="submit" class="btn btn-outline">Sign Out</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer-note">
+    DeskFlow &bull; Tenant-isolated customer request desk
+  </footer>
+</body>
+</html>

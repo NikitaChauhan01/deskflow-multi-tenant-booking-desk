@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Request Desk – {{ tenant.name }} – DeskFlow{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>{{ tenant.name }} – Request Desk</h1>
+  <p class="muted">
+    Showing customer requests scoped strictly to <strong>Tenant {{ tenant.tenant }}</strong>.
+    Signed in as <strong>{{ role }}</strong>.
+  </p>
+
+  <form method="get" action="{{ url_for('requests_queue') }}" class="search-row">
+    <input
+      type="text"
+      name="q"
+      value="{{ search_query }}"
+      placeholder="Search by record ID, customer, or note within {{ tenant.name }}..."
+      aria-label="Search tenant records"
+    >
+    <button type="submit" class="btn btn-teal">Search</button>
+    {% if search_query %}
+      <a href="{{ url_for('requests_queue') }}" class="btn btn-secondary">Clear</a>
+    {% endif %}
+  </form>
+</section>
+
+{% if role == "owner" and overview %}
+<section class="card">
+  <h2>Owner Overview (Read-Only)</h2>
+  <p class="muted">
+    Aggregate request counts for <strong>{{ tenant.name }}</strong> (Tenant {{ tenant.tenant }}).
+  </p>
+  <div class="overview-grid">
+    <div class="stat-box">
+      <div class="stat-value">{{ overview.total_records }}</div>
+      <div class="stat-label">Total Tenant Records</div>
+    </div>
+    {% for item in overview.by_note %}
+    <div class="stat-box">
+      <div class="stat-value">{{ item.count }}</div>
+      <div class="stat-label">{{ item.note }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Customer Request Queue ({{ records|length }})</h2>
+  {% if records %}
+  <table>
+    <thead>
+      <tr>
+        <th>Record ID</th>
+        <th>Customer</th>
+        <th>Request Note</th>
+        {% if is_owner %}
+        <th>Private Code</th>
+        {% endif %}
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rec in records %}
+      <tr>
+        <td><strong>{{ rec.id }}</strong></td>
+        <td>{{ rec.customer }}</td>
+        <td>{{ rec.note }}</td>
+        {% if is_owner %}
+        <td><code>{{ rec.private_code }}</code></td>
+        {% endif %}
+        <td>
+          <a class="btn btn-primary" href="{{ url_for('request_detail', record_id=rec.id) }}">
+            Open
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No matching records found in {{ tenant.name }}.</p>
+  {% endif %}
+</section>
+{% endblock %}

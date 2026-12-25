@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Record {{ record.id }} – {{ tenant.name }} – DeskFlow{% endblock %}
+
+{% block content %}
+<p style="margin-top:0;">
+  <a href="{{ url_for('requests_queue') }}" class="btn btn-secondary">&larr; Back to Request Desk</a>
+</p>
+
+<section class="card">
+  <h1>Request {{ record.id }}</h1>
+  <p class="muted">
+    Record belonging to <strong>{{ tenant.name }}</strong> (Tenant {{ tenant.tenant }}).
+  </p>
+
+  <div class="detail-grid">
+    <div class="detail-item">
+      <div class="detail-label">Record ID</div>
+      <strong>{{ record.id }}</strong>
+    </div>
+    <div class="detail-item">
+      <div class="detail-label">Customer</div>
+      <strong>{{ record.customer }}</strong>
+    </div>
+    {% if is_owner %}
+    <div class="detail-item">
+      <div class="detail-label">Private Code</div>
+      <code>{{ record.private_code }}</code>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="detail-item">
+    <div class="detail-label">Customer Note</div>
+    <p style="margin:4px 0 0;">{{ record.note }}</p>
+  </div>
+</section>
+
+<section class="card ai-panel">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+    <h2 style="margin:0;">AI Request Helper</h2>
+    <span class="badge badge-standin">Local Rule-Based Stand-In (Not a Live LLM)</span>
+  </div>
+  <p class="muted">
+    Generates a concise summary and a polite draft reply from the customer note only
+    (<code>private_code</code> is never included). Actual runtime API cost: <strong>$0.00</strong>.
+  </p>
+
+  <form method="post" action="{{ url_for('request_ai_helper', record_id=record.id) }}">
+    <button type="submit" class="btn btn-teal">
+      Summarize Note &amp; Draft Reply
+    </button>
+  </form>
+
+  {% if ai_result %}
+  <div class="draft-box">
+    <p style="margin-top:0;">
+      <strong>Mode:</strong> {{ ai_result.mode_label }}<br>
+      <strong>Category:</strong> {{ ai_result.category }} &bull;
+      <strong>Attention:</strong> {{ ai_result.priority }} &bull;
+      <strong>Runtime API Cost:</strong> {{ ai_result.runtime_cost_usd }}
+    </p>
+    <p><strong>Summary:</strong> {{ ai_result.summary }}</p>
+    <p style="margin-bottom:4px;"><strong>Suggested Draft Reply (for human review):</strong></p>
+    <p style="margin-top:0; margin-bottom:0;">{{ ai_result.draft_reply }}</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

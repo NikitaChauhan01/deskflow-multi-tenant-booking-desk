@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Sign In – DeskFlow{% endblock %}
+
+{% block content %}
+<section class="card card-narrow">
+  <h1>Sign in to DeskFlow</h1>
+  <p class="muted">
+    Access your business's customer requests and booking notes securely.
+    Each account is restricted strictly to its assigned tenant.
+  </p>
+
+  {% if not passcode_ready %}
+  <div class="alert alert-warn">
+    Sign-in is waiting on local configuration: set the
+    <code>DESKFLOW_DEMO_PASSCODE</code> environment variable before starting the server.
+  </div>
+  {% endif %}
+
+  {% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('login') }}">
+    <div class="form-group">
+      <label for="email">Work Email</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        required
+        autocomplete="username"
+        placeholder="name@business.example.com"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="passcode">Passcode</label>
+      <input
+        id="passcode"
+        name="passcode"
+        type="password"
+        required
+        autocomplete="current-password"
+        placeholder="Enter workspace passcode"
+      >
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;">
+      Sign In
+    </button>
+  </form>
+</section>
+{% endblock %}
